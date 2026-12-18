@@ -1,0 +1,56 @@
+Project PitchManager {
+  database_type: 'SQLite'
+  Note: 'Community soccer tournament organizer. Sample roster and completed match results.'
+}
+
+Table teams {
+  team_id integer [pk, not null]
+  team_name varchar(80) [not null, unique]
+  city varchar(60) [not null]
+}
+
+Table players {
+  player_id integer [pk, not null]
+  team_id integer [not null]
+  first_name varchar(50) [not null]
+  last_name varchar(50) [not null]
+  position varchar(20) [not null]
+  jersey_number integer [not null]
+  indexes {
+    (team_id, jersey_number) [unique]
+  }
+}
+
+Table tournaments {
+  tournament_id integer [pk, not null]
+  tournament_name varchar(100) [not null]
+  start_date date [not null]
+  end_date date [not null]
+  venue varchar(100) [not null]
+}
+
+Table registrations {
+  tournament_id integer [not null]
+  team_id integer [not null]
+  registration_date date [not null]
+  indexes {
+    (tournament_id, team_id) [pk]
+  }
+}
+
+Table matches {
+  match_id integer [pk, not null]
+  tournament_id integer [not null]
+  home_team_id integer [not null]
+  away_team_id integer [not null]
+  match_date date [not null]
+  home_goals integer [not null]
+  away_goals integer [not null]
+  Note: 'Completed matches only. Both teams must be registered in the same tournament.'
+}
+
+Ref: players.team_id > teams.team_id
+Ref: registrations.team_id > teams.team_id
+Ref: registrations.tournament_id > tournaments.tournament_id
+Ref: matches.(tournament_id, home_team_id) > registrations.(tournament_id, team_id)
+Ref: matches.(tournament_id, away_team_id) > registrations.(tournament_id, team_id)
